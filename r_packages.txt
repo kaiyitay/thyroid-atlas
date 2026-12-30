@@ -1,0 +1,33 @@
+# R 4.4.3 - the versions used for the reported analyses.
+#
+# Used by:
+#   scripts/atlas_construction/doublets_and_ambient_rna.R     doublets and ambient RNA, per sample
+#   scripts/data_preparation/process_fna_arrays.R             E-MTAB-16876 HTA 2.0 aspirate arrays
+#   scripts/data_preparation/process_excluded_fna_gse34289.R  GSE34289 Human Exon 1.0 ST arrays
+#   scripts/data_preparation/convert_gse224719_seurat.R       the one Seurat-only external dataset
+#
+# The array packages are large; the scripts put a project-local library first
+# (.Rlib/ in the repository root). To install them there:
+#   Rscript scripts/data_preparation/install_r_packages.R
+
+#   CRAN
+Matrix                   1.7-3    # sparse matrices, matrix-market read/write
+BiocManager              1.30.25  # installer for the Bioconductor packages below
+SeuratObject             5.3.0    # reading the GSE224719 Seurat object (Seurat 5.4.0 also works)
+
+#   Bioconductor
+SingleCellExperiment     1.28.1   # container passed to scDblFinder and DecontX
+scDblFinder              1.20.2   # doublet detection, per sample
+celda                    1.22.1   # DecontX ambient-RNA correction
+BiocParallel             1.40.2   # parallel backend, run serially with a fixed RNG seed
+oligo                    1.70.0   # Affymetrix HTA 2.0 / Human Exon 1.0 ST processing (RMA)
+preprocessCore           1.68.0   # the RMA steps, called directly (see process_excluded_fna_gse34289.R)
+limma                    3.62.2   # array summarisation helpers
+AnnotationDbi            1.68.0   # probeset-to-symbol lookup
+pd.hta.2.0               3.12.2   # HTA 2.0 platform design
+pd.huex.1.0.st.v2        3.14.1   # Human Exon 1.0 ST v2 platform design
+hta20transcriptcluster.db 8.8.0   # HTA 2.0 probeset-to-symbol annotation
+huex10sttranscriptcluster.db 8.8.0 # Human Exon 1.0 ST probeset-to-symbol annotation
+
+#   External command-line tool
+#   pdftotext (poppler) - puram_pemt_signature.py parses Table S7 out of the Puram et al. supplement

@@ -1,0 +1,7 @@
+state	action	new_state	reason
+Endothelial_15	exclude		doublet-like: 2.2x compartment genes and doublet score; 81% of cells express mural markers (RGS5/NOTCH3/HIGD1B)
+B_6	exclude		T-B doublet-like: CD3E in 32% of cells (21x other B states)
+B_0	exclude		low-quality: ribosome-high (1.55x), 69% from one dataset, no specific markers beyond naive-B genes shared with B_1
+B_2	exclude		low-quality: ribosome-high (1.73x), 2 non-housekeeping markers in top 10, 69% from one dataset
+B_4	exclude		low-quality: ribosome-high (1.56x), 2 non-housekeeping markers in top 10
+B_15	relineage	Myeloid_29	mast cells (KIT/TPSAB1 in 57-58% of cells) misassigned to the B compartment; moved to myeloid (Cheng 2021 Mast_KIT)

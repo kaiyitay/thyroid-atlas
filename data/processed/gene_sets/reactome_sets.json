@@ -1,0 +1,51 @@
+{
+ "Thyroxine biosynthesis (Reactome)": {
+  "name": "Thyroxine biosynthesis (Reactome)",
+  "genes": [
+   "CAV1",
+   "CGA",
+   "DIO1",
+   "DIO2",
+   "DIO3",
+   "DUOX1",
+   "DUOX2",
+   "DUOXA1",
+   "DUOXA2",
+   "IYD",
+   "SLC5A5",
+   "TPO",
+   "TSHB",
+   "TXNDC11"
+  ],
+  "n_genes": 14,
+  "source": "Reactome pathway R-HSA-209968 \"Thyroxine biosynthesis\", Homo sapiens, database version 99",
+  "stable_id": "R-HSA-209968",
+  "reactome_version": "99",
+  "url": "https://reactome.org/content/detail/R-HSA-209968",
+  "citation": "Milacic M, et al. The Reactome Pathway Knowledgebase 2024. Nucleic Acids Res 52, D672-D678 (2024). doi:10.1093/nar/gkad1025",
+  "membership_rule": "every distinct UniProt-backed gene name among the pathway participants, as returned by /data/participants/<id>/referenceEntities; nothing added or removed",
+  "source_files": {
+   "R-HSA-209968_referenceEntities.json": "ef31beb4cb66d9b86f3feb191b6bfac2",
+   "R-HSA-209968_pathway.json": "4d7cd09d55f035ed979e31a0a7a53c76"
+  },
+  "retrieved": "2026-12-24",
+  "built_by": "scripts/v5_25_reactome_sets.py",
+  "replaces": {
+   "name": "Iodide metabolism",
+   "n_genes": 10,
+   "genes": [
+    "TPO",
+    "IYD",
+    "SLC26A4",
+    "SLC5A5",
+    "DUOX1",
+    "DUOX2",
+    "DUOXA1",
+    "DUOXA2",
+    "TG",
+    "TSHR"
+   ],
+   "note": "Hand-written inside v5_08_state_characterisation.py, with no recorded derivation and no entry in gene_sets_used.json. Withdrawn."
+  }
+ }
+}

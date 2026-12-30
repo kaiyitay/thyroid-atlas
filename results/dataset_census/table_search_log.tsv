@@ -1,0 +1,3 @@
+source	query_name	query	run_date	hits
+GEO DataSets (E-utilities)	single_cell	"thyroid[All Fields] AND (""single cell""[All Fields] OR ""single-cell""[All Fields] OR scRNA-seq[All Fields] OR snRNA-seq[All Fields] OR ""single nucleus""[All Fields]) AND ""Homo sapiens""[Organism] AND gse[Entry Type]"	2026-12-10	68
+GEO DataSets (E-utilities)	FNA	"thyroid[All Fields] AND (""fine needle""[All Fields] OR ""fine-needle""[All Fields] OR FNA[All Fields] OR FNAB[All Fields] OR aspirate[All Fields] OR aspirates[All Fields] OR aspiration[All Fields]) AND ""Homo sapiens""[Organism] AND gse[Entry Type]"	2026-12-10	15

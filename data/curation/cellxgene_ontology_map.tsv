@@ -1,0 +1,39 @@
+field	atlas_value	ontology_term_id	ontology_label	basis
+cell_type	Thyrocyte (malignant)	CL:0001064	malignant cell	Cells called malignant by malignant_cell_calling (CNV-positive, metastatic, or expression-high). CL has no malignant-thyrocyte term; CL:0001064 is the accurate claim. The thyrocyte identity is kept in the compartment and state columns.
+cell_type	Thyrocyte (non-malignant)	CL:0002258	thyroid follicular cell	Thyrocytes in normal, paratumour and benign-nodule tissue, and tumour thyrocytes not meeting any malignancy criterion.
+cell_type	B	CL:0000236	B cell	Compartment marker panel (MS4A1, CD79A, CD19).
+cell_type	Plasma	CL:0000786	plasma cell	Compartment marker panel (MZB1, JCHAIN, XBP1, immunoglobulin loci).
+cell_type	T/NK	CL:0000542	lymphocyte	The compartment holds T, NK, gamma-delta T and ILC states together. CL:0000084 (T cell) would misclassify the NK and ILC states, so the shared parent is used; the finer identity is in the population and state columns.
+cell_type	Myeloid	CL:0000763	myeloid cell	Monocytes, macrophages and conventional dendritic cells in one compartment; the finer identity is in the population column.
+cell_type	pDC	CL:0000784	plasmacytoid dendritic cell	Compartment marker panel (LILRA4, IRF7, GZMB).
+cell_type	Mast	CL:0000097	mast cell	Compartment marker panel (TPSAB1, CPA3, KIT).
+cell_type	Fibroblast	CL:0000057	fibroblast	Compartment marker panel (COL1A1, COL1A2, DCN, LUM).
+cell_type	Endothelial	CL:0000115	endothelial cell	Compartment marker panel (PECAM1, VWF, CLDN5).
+cell_type	Pericyte/SMC	CL:0008034	mural cell	The compartment holds pericytes and smooth muscle cells together; mural cell is their shared parent and is exactly the asserted identity.
+cell_type	Low-quality	unknown	unknown	Barcodes in states failing the transcriptional-complexity tier test. No identity is asserted.
+cell_type	Unresolved	unknown	unknown	Barcodes whose compartment assignment the marker panel did not resolve. No identity is asserted.
+tissue	primary	UBERON:0002046	thyroid gland	Primary thyroid tumour.
+tissue	paratumor	UBERON:0002046	thyroid gland	Tumour-adjacent thyroid.
+tissue	normal	UBERON:0002046	thyroid gland	Thyroid from donors without thyroid cancer.
+tissue	benign_nodule	UBERON:0002046	thyroid gland	Benign thyroid nodule.
+tissue	LN_met	UBERON:0000029	lymph node	Lymph-node metastasis.
+tissue	LN_met_recurrent	UBERON:0000029	lymph node	Recurrent lymph-node metastasis.
+tissue	distant_met	UBERON:0002072	hypodermis	GSE184362 samples PTC4_SC and PTC11_SC, titled "subcutaneous metastase" in GEO. Hypodermis is the subcutaneous layer; no finer site is recorded.
+disease	PTC primary/metastatic, classical or variant not recorded	MONDO:0005075	thyroid gland papillary carcinoma	Histology from the sample annotation. The parent papillary term also carries the three GSE250521 locally advanced samples, for which the submitters record no histological variant; a variant term would assert more than the source states.
+disease	PTC primary/metastatic, diffuse sclerosing	MONDO:0003701	thyroid gland diffuse sclerosing papillary carcinoma	Histology from the sample annotation.
+disease	PTC primary/metastatic, tall cell	MONDO:0004103	tall cell variant thyroid gland papillary carcinoma	Histology from the sample annotation.
+disease	PTC primary/metastatic, follicular variant	MONDO:0006214	follicular variant thyroid gland papillary carcinoma	Histology from the sample annotation.
+disease	ATC primary	MONDO:0006468	thyroid gland undifferentiated (anaplastic) carcinoma	Histology from the sample annotation.
+disease	goiter nodule	MONDO:0005397	goiter	Diseased but benign tissue; carries its own term rather than normal.
+disease	paratumour, normal, benign nodule, normal donor	PATO:0000461	normal	Curator decision, 29 Dec 2026: only tumour, lymph-node and distant-metastasis samples carry a carcinoma term. Paratumour is the paper's within-patient comparator, and paratumour samples with more than 20 per cent CNV-positive thyrocytes are already flagged para_contaminated and excluded. Labelling paratumour as carcinoma would make unaffected thyroid unselectable in the browser.
+assay	GSE182416	EFO:0009922	10x 3' v3	GEO extract protocol: "Chromium Single Cell 3' Kit (v3 chemistry)". The series also used a 5' v1.1 kit for some libraries; per-library chemistry is not stated in GEO, so the majority 3' v3 term is applied and the ambiguity is recorded here.
+assay	GSE184362	EFO:0009922	10x 3' v3	GEO extract protocol: "Gel Bead Kit V3".
+assay	GSE191288	EFO:0022980	10x 3' v3.1	GEO extract protocol: "Single Cell 3' Library and Gel Bead Kit V3.1".
+assay	GSE193581	EFO:0009922	10x 3' v3	GEO extract protocol: 10x Single Cell Chromium 3' protocol PN-1000075.
+assay	GSE232237	EFO:0009922	10x 3' v3	GEO extract protocol: "Chromium Single Cell 3' Reagent Kit (v3 chemistry)". Some libraries used a 5' v1.1 kit; per-library chemistry is not stated, so the majority term is applied.
+assay	GSE241184	EFO:0022980	10x 3' v3.1	GEO extract protocol: "Chromium Next GEM Single Cell 3' Reagent Kits v3.1".
+assay	GSE250521	EFO:0009922	10x 3' v3	Single-cell libraries of the series; the Visium sections in the same series are not part of the atlas.
+assay	GSE281736	EFO:0009922	10x 3' v3	GEO extract protocol: gene-expression libraries built with the 10x 3-prime v3 kit. The 5-prime v2 kit in the same series was used for TCR libraries only, which are not in the atlas.
+assay	GSE313389	EFO:0009901	10x 3' v1	GEO extract protocol: "Single Cell 3' v1 assay".
+assay	GSE158291	EFO:0700003	BD Rhapsody Whole Transcriptome Analysis	GEO data processing: "BD Rhapsody WTA Analysis Pipeline (v1.8)".
+assay	GSE274674	EFO:0700003	BD Rhapsody Whole Transcriptome Analysis	GEO data processing: "BD Rhapsody Whole Transcriptome Assay Analysis Pipeline (v1.8)".

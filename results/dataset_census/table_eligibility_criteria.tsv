@@ -1,0 +1,9 @@
+criterion	definition
+A1	Human postnatal thyroid tissue (tumour, metastasis, paratumour, benign, normal)
+A2	Single-cell or single-nucleus RNA-seq with deposited counts
+A3	Follicular-cell-derived thyroid disease or normal thyroid
+A4	Primary tissue: no cell lines, organoids, iPSC derivatives or xenografts
+A5	Not restricted to one sorted immune subset
+A6	Adequate depth: most barcodes >= 200 genes and >= 500 UMI
+F1	FNA arm: human thyroid fine-needle aspirate
+F2	FNA arm: genome-wide mRNA measured (not miRNA, methylation or a masked gene panel)

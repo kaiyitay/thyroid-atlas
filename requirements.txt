@@ -1,0 +1,28 @@
+# Python 3.12.2 - the versions used for the reported analyses (Methods, "Statistics and software").
+# Install into a fresh environment:  pip install -r requirements.txt
+#
+# scanpy pulls in leidenalg, igraph, h5py and numba; the two pinned below are pinned because the
+# Leiden results depend on them.
+
+# --- atlas construction ---
+scanpy==1.12.4
+anndata==0.13.3.post0
+harmonypy==2.0.0             # Harmony batch correction
+scib-metrics==0.6.3          # integration benchmarking (kBET, iLISI, silhouette)
+celltypist==1.7.1            # reference-based cell-type annotation
+infercnvpy==0.6.1            # copy-number inference for malignant-cell calling
+leidenalg==0.12.0            # Leiden community detection
+python-igraph==1.0.0         # graph backend for leidenalg
+
+# --- statistics and modelling ---
+scikit-learn==1.7.0
+statsmodels==0.15.0
+scipy==1.15.3
+numpy==2.2.5
+pandas==2.3.3
+
+# --- figures and tables ---
+matplotlib==3.10.0
+adjustText==1.4.0            # non-overlapping labels in the UMAP panels
+openpyxl==3.1.5              # the supplementary workbooks
+pyarrow==20.0.0              # the per-cell parquet table the figure scripts read

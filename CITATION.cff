@@ -1,0 +1,78 @@
+cff-version: 1.2.0
+message: If you use this code, please cite the paper below and the original datasets it analyses.
+title: >-
+  Single-cell-derived signatures associated with nodal metastasis track molecular
+  subtype in papillary thyroid carcinoma
+abstract: >-
+  Analysis code for a harmonised single-cell atlas of 610,716 cells from 11 public
+  thyroid datasets, the 103 recurrent transcriptional states derived from it, their
+  associations with nodal metastasis in TCGA-THCA relative to the BRAF-RAS molecular
+  subtype axis, and their measurability in preoperative fine-needle aspirates.
+type: software
+authors:
+  - name: "Kai Yi Tay"
+  - name: "Samantha Yang Peiling"
+  - name: "Ngiam Kee Yuan"
+# repository-code: add the repository URL before release.
+license: MIT
+version: 1.0.0
+date-released: "2026-12-29"
+keywords:
+  - single-cell RNA sequencing
+  - papillary thyroid carcinoma
+  - tumour microenvironment
+  - lymph node metastasis
+  - BRAF-RAS score
+  - fine-needle aspiration
+preferred-citation:
+  type: article
+  authors:
+    - name: "Kai Yi Tay"
+    - name: "Samantha Yang Peiling"
+    - name: "Ngiam Kee Yuan"
+  title: >-
+    Single-cell-derived signatures associated with nodal metastasis track molecular
+    subtype in papillary thyroid carcinoma
+  year: 2026
+references:
+  - type: article
+    title: Integrated genomic characterization of papillary thyroid carcinoma
+    authors:
+      - name: Cancer Genome Atlas Research Network
+    journal: Cell
+    volume: 159
+    issue: 3
+    start: 676
+    end: 690
+    year: 2014
+    doi: 10.1016/j.cell.2014.09.050
+    notes: Source of the published BRAF-RAS, differentiation and ERK scores.
+  - type: article
+    title: >-
+      The transcriptional hallmarks of intra-tumor heterogeneity across a thousand
+      tumors
+    authors:
+      - family-names: Gavish
+        given-names: Avishai
+    journal: Nature
+    volume: 618
+    start: 598
+    end: 606
+    year: 2023
+    doi: 10.1038/s41586-023-06130-4
+    notes: Source of the pan-cancer malignant meta-programmes used as a benchmark.
+  - type: article
+    title: >-
+      Single-cell transcriptomic analysis of primary and metastatic tumor ecosystems
+      in head and neck cancer
+    authors:
+      - family-names: Puram
+        given-names: Sidharth V.
+    journal: Cell
+    volume: 171
+    issue: 7
+    start: 1611
+    end: 1624
+    year: 2017
+    doi: 10.1016/j.cell.2017.10.044
+    notes: Source of the partial-EMT meta-signature (Table S7).

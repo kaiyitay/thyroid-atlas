@@ -1,0 +1,291 @@
+# Workflow
+
+Execution order, inputs and the full script inventory. All commands are run from the repository
+root. Every script resolves paths relative to the repository root, so `data/` and `results/` must
+sit inside the clone.
+
+## 1. Environment
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+Rscript scripts/data_preparation/install_r_packages.R
+```
+
+The R script installs into a project-local library at `.Rlib/`, which the four R scripts put first
+on `.libPaths()`. `pdftotext` (poppler) must be on `PATH`;
+`scripts/data_preparation/puram_pemt_signature.py` parses a supplement PDF with it.
+
+`ATLAS_VER` selects the atlas a step works on and must be the same for the Python and R steps. It
+defaults to `v3`, the full atlas. `v3_external` is the external validation cohort; the doublet and
+ambient-RNA step is run a second time under that value.
+
+Storage: about 14 GB of downloads, 17 GB of intermediates and 2 GB of results. The memory peak is
+integration and state derivation, which hold a 5.4 GB AnnData object with two count layers; no step
+needs a cluster or a GPU.
+
+## 2. Inputs
+
+```bash
+bash   scripts/data_preparation/download_geo_datasets.sh
+python scripts/data_preparation/download_tcga_thca.py
+bash   scripts/data_preparation/download_fna_arrays.sh
+bash   scripts/data_preparation/download_reference_data.sh
+```
+
+Four inputs are not retrievable by script and must be placed by hand;
+`download_reference_data.sh` prints the target path and source for each:
+
+| Input | Target |
+|---|---|
+| Gavish et al. 2023 Supplementary Data 5 and 6 (meta-programmes) | `data/raw/reference/` |
+| Puram et al. 2017 supplement PDF (Table S7, partial EMT) | `data/raw/reference/` |
+| PanCanAtlas `TCGA_mastercalls.abs_purity.txt` | `data/raw/TCGA_THCA/` |
+| Guo et al. 2025 Supporting Information (`ADVS-12-e17672-s008.docx`) | `data/raw/reference/` |
+
+Then process the inputs that need it:
+
+```bash
+python  scripts/data_preparation/dataset_census.py
+Rscript scripts/data_preparation/process_fna_arrays.R
+Rscript scripts/data_preparation/process_excluded_fna_gse34289.R
+Rscript scripts/data_preparation/convert_gse224719_seurat.R
+python  scripts/data_preparation/puram_pemt_signature.py
+python  scripts/data_preparation/reactome_gene_sets.py
+python  scripts/data_preparation/gene_set_provenance.py
+```
+
+`data/raw/annotations/sample_annotation.tsv` is curated by hand and is tracked in this repository;
+`build_sample_annotation.py` reads it and harmonises it against the downloaded metadata.
+
+## 3. Atlas construction
+
+```bash
+python  scripts/data_preparation/build_sample_annotation.py
+python  scripts/atlas_construction/cell_qc_filter.py
+Rscript scripts/atlas_construction/doublets_and_ambient_rna.R
+python  scripts/atlas_construction/merge_samples.py
+python  scripts/atlas_construction/integrate_and_annotate.py
+python  scripts/atlas_construction/malignant_cell_calling.py
+python  scripts/atlas_construction/derive_cell_states.py
+python  scripts/atlas_construction/qc_removal_attribution.py
+python  scripts/atlas_construction/integration_tissue_checks.py
+python  scripts/atlas_construction/malignant_call_provenance.py
+python  scripts/atlas_construction/malignant_call_sensitivity.py
+```
+
+Seeds are fixed throughout. Clustering can still shift slightly with the versions of Leiden, Harmony
+and their dependencies, so the pinned versions matter for an exact reproduction.
+
+## 4. State annotation and the population layer
+
+```bash
+python scripts/state_annotation/state_annotation_panel.py
+python scripts/state_annotation/state_quality_audit.py
+python scripts/state_annotation/apply_state_curation.py
+python scripts/state_annotation/export_state_signatures.py
+python scripts/state_annotation/pseudobulk_state_markers.py
+python scripts/state_annotation/curated_state_marker_panel.py
+python scripts/state_annotation/malignant_state_characterisation.py
+python scripts/state_annotation/metaprogramme_naming.py
+python scripts/state_annotation/metaprogramme_naming_verification.py
+python scripts/state_annotation/malignant_state_names.py
+python scripts/state_annotation/malignant_name_evidence.py
+python scripts/state_annotation/metaprogramme_name_evidence.py
+python scripts/state_annotation/population_layer.py
+python scripts/state_annotation/canonical_population_markers.py
+python scripts/state_annotation/state_nomenclature_evidence.py
+python scripts/state_annotation/population_assignment_audit.py
+python scripts/state_annotation/freeze_population_mapping.py
+python scripts/state_annotation/population_assignment_sensitivity.py
+python scripts/state_annotation/unresolved_state_evidence.py
+python scripts/state_annotation/unresolved_state_conclusion_sensitivity.py
+python scripts/state_annotation/curated_population_mapping.py
+python scripts/state_annotation/population_signatures.py
+```
+
+### Manual curation
+
+Three inputs are set by hand and are not regenerated by any script. All three are tracked here, and
+each decision is recorded with its date and basis:
+
+| File | Content |
+|---|---|
+| `data/raw/annotations/sample_annotation.tsv` | Sample sheet for the first four datasets |
+| `results/v3_states/annotation/state_annotation.tsv` | State labels |
+| `results/v3_states/annotation/state_curation.tsv` | Post-hoc state curation |
+
+`state_quality_audit.py` and `population_assignment_audit.py` evaluate every state and assignment
+against marker evidence; where manual review overrode the automated outcome, the state, the evidence
+and the date are given in Supplementary Table S8b and in
+`supplementary_tables/decision_inventory.py`, which inventories every threshold, override and
+curated dictionary in the pipeline and reports any that have drifted from the code.
+
+## 5. External recovery of the states
+
+```bash
+python scripts/external_validation/external_cohort_qc.py
+ATLAS_VER=v3_external Rscript scripts/atlas_construction/doublets_and_ambient_rna.R
+python scripts/external_validation/external_state_recovery.py
+python scripts/external_validation/external_recovery_null.py <compartment>   # one per compartment
+python scripts/external_validation/external_recovery_null.py                 # then the summary
+python scripts/external_validation/external_recovery_specificity.py
+python scripts/external_validation/external_recovery_matched_null.py
+```
+
+Six external datasets were screened. GSE148673 was then excluded, because its five libraries
+duplicate five GSE193581 libraries already in the atlas (`sample_provenance.py`, Supplementary Table
+S14), so the external evaluation rests on five datasets from four independent study sources.
+
+## 6. Bulk association
+
+```bash
+python scripts/data_preparation/sample_provenance.py
+python scripts/bulk_association/clinical_signature_models.py
+python scripts/bulk_association/state_invasion_association.py
+python scripts/bulk_association/population_invasion_association.py
+python scripts/bulk_association/single_cell_added_value.py
+python scripts/bulk_association/added_value_benchmarks.py
+python scripts/bulk_association/pancancer_metaprogramme_benchmark.py
+python scripts/bulk_association/invasion_confounding_models.py
+python scripts/bulk_association/nodal_endpoint_definition.py
+python scripts/bulk_association/nodal_ascertainment.py
+python scripts/bulk_association/brs_reconstruction.py
+python scripts/bulk_association/brs_validation.py
+python scripts/bulk_association/brs_state_coupling.py
+python scripts/bulk_association/subtype_attenuation.py
+python scripts/bulk_association/population_subtype_attenuation.py
+python scripts/bulk_association/across_state_bootstrap.py
+python scripts/bulk_association/recovered_state_statistic.py
+python scripts/bulk_association/compartment_abundance.py
+python scripts/bulk_association/fibroblast_abundance_sensitivity.py
+python scripts/bulk_association/partial_emt_cell_of_origin.py
+python scripts/bulk_association/pseudobulk_signature_sensitivity.py
+python scripts/bulk_association/coordinated_programmes.py
+python scripts/bulk_association/module_count_selection.py
+python scripts/bulk_association/coordination_sensitivity.py
+python scripts/bulk_association/model_ladder.py
+python scripts/bulk_association/model_ladder_nested.py
+python scripts/bulk_association/model_ladder_bootstrap.py
+python scripts/bulk_association/model_ladder_leakage_sensitivity.py
+python scripts/bulk_association/number_reconciliation.py
+```
+
+### Model ladder preprocessing
+
+The ladder is reported from three runs, which differ in how much of the preprocessing is confined to
+the training patients. The difference is documented rather than smoothed over:
+
+| Script | Penalty | Principal components | Imputation medians | Signature-gene standardisation |
+|---|---|---|---|---|
+| `model_ladder.py` | tuned within each training set | fitted on training rows | whole analysis population | whole cohort |
+| `model_ladder_nested.py` | tuned within each training set | fitted on training rows | training rows | whole cohort |
+| `model_ladder_bootstrap.py` | tuned once on all 279 | whole population | whole population | whole cohort |
+
+Gene standardisation uses no outcome information, so it is transductive rather than supervised
+leakage. `model_ladder_leakage_sensitivity.py` quantifies it: fitting the signature arm with
+standardisation and the expression filter confined to the training patients moves the out-of-bag
+AUROC by at most 0.0002 (95% CI within +/- 0.005, p >= 0.91), and leaves the reported
+signature-versus-principal-component contrast unchanged to three decimal places.
+`model_ladder_bootstrap.py` is retained because Supplementary Table S15a reports it as the
+superseded comparison.
+
+### External replication
+
+```bash
+python scripts/external_validation/cohort_suitability.py
+python scripts/external_validation/bulk_cohort_replication.py
+python scripts/external_validation/harmonised_replication.py
+python scripts/external_validation/replication_primary_endpoint.py
+python scripts/external_validation/replication_power_and_null.py
+python scripts/external_validation/replication_shift_uncertainty.py
+```
+
+## 7. Fine-needle aspirates
+
+```bash
+python scripts/fna_analysis/fna_retention.py
+python scripts/fna_analysis/fna_measurability.py
+python scripts/fna_analysis/fna_subtype_measurability.py
+python scripts/fna_analysis/fna_lesion_sampling.py
+python scripts/fna_analysis/scfna_immune_capture.py
+```
+
+## 8. Figures and supplementary tables
+
+```bash
+python scripts/figures/extract_figure_inputs.py           # once; reads the full atlas object
+python scripts/figures/figure_1_atlas.py                  # and figure_2 ... figure_7
+python scripts/figures/figure_s1_s4_s7_atlas_qc.py        # and the other figure_s* scripts
+
+python scripts/supplementary_tables/build_atlas_and_discovery_tables.py
+python scripts/supplementary_tables/build_full_workbook.py
+python scripts/supplementary_tables/consolidate_workbook.py
+python scripts/supplementary_tables/editorial_pass.py
+python scripts/supplementary_tables/freeze_workbook.py
+python scripts/supplementary_tables/source_data_workbook.py
+python scripts/supplementary_tables/decision_inventory.py
+```
+
+The workbook stages run in that order and no other: `consolidate_workbook.py` writes the
+pre-editorial copy that `editorial_pass.py` reads, so the editorial stage is idempotent. Two
+consecutive full builds must give the same `content_sha256` in
+`results/v3_figures/supp_tables/backup/supplement_freeze_summary.tsv`.
+
+## 9. Downstream analysis from the released atlas
+
+Sections 3 and 4 reconstruct the atlas from the raw data and take the longest. To start from the
+released atlas instead, place the released objects at `data/processed/v3/scrna_atlas_v2.h5ad` (all
+cells) and `data/processed/v3/scrna_malignant_v2.h5ad` (the inferred malignant thyrocytes), and the
+state catalogue and labels under `results/v3_states/`, then run `export_state_signatures.py` and
+`extract_figure_inputs.py` and continue from section 5. Sections 6 to 8 read only the bulk cohorts
+and the exported signatures, so they run without the atlas objects at all.
+
+## 10. Deposition to CZ CELLxGENE Discover
+
+`scripts/deposition/build_cellxgene_submission.py` converts the atlas into an object conforming to
+CELLxGENE schema 7.1.0. Every ontology term comes from `data/curation/cellxgene_ontology_map.tsv`,
+which records the basis for each mapping, and is checked against the pinned ontologies before it is
+written.
+
+```bash
+python -m venv .cxg && ./.cxg/bin/pip install cellxgene-schema
+python scripts/deposition/build_cellxgene_submission.py \
+    --root /path/to/data/tree \
+    --gene-reference ./.cxg/lib/python3.12/site-packages/cellxgene_schema/gencode_files/genes_homo_sapiens.csv.gz \
+    --out results/v5_deposition
+./.cxg/bin/cellxgene-schema validate results/v5_deposition/thyroid_atlas_cellxgene_schema710.h5ad
+```
+
+`cellxgene-schema` is installed in its own environment because it pins an older `anndata` than
+`requirements.txt` does. Use `--dry-run` to build and inspect the metadata without touching the
+matrices.
+
+What the conversion does:
+
+| Item | Treatment |
+|---|---|
+| Gene identifiers | HGNC symbols matched to the pinned Ensembl reference; pseudoautosomal symbols take the X-linked copy; unmatched symbols dropped and listed in `table_gene_id_mapping.tsv` |
+| `X` | the log-normalised matrix, unchanged |
+| `raw.X` | submitter counts reassembled from `data/processed/v3/samples/<sample>/matrix.mtx.gz` in atlas cell order. The atlas does not carry them: `layers['counts']` is the DecontX-decontaminated matrix and `counts_raw` is dropped during the merge, so depositing the counts layer would misstate it. `X` therefore retains the ambient correction the analysis used and is not a normalisation of `raw.X`; the collection description must say so |
+| `cell_type_ontology_term_id` | compartment-level CL terms only; the 103 states, 32 populations and tiers travel as ordinary `obs` columns |
+| `disease_ontology_term_id` | histology term for tumour, lymph-node and distant-metastasis samples; `PATO:0000461` for paratumour, normal and benign nodules |
+| `is_primary_data` | `False` throughout: these cells were deposited by the original submitters |
+| sex, development stage, ethnicity | `unknown`; the contributing series do not report them for these samples |
+
+Both matrices are streamed in row blocks rather than copied in memory, because a subset copy of the
+two would need roughly twice the RAM of a 36 GB machine.
+
+## 11. Script inventory
+
+Every script with its one-line purpose is listed by `grep`:
+
+```bash
+grep -m1 -A0 '"""' -r scripts --include='*.py' | head
+python - <<'EOF'
+import ast, pathlib
+for p in sorted(pathlib.Path('scripts').rglob('*.py')):
+    doc = ast.get_docstring(ast.parse(p.read_text())) or ''
+    print(f'{p}\t{doc.splitlines()[0] if doc else ""}')
+EOF
+```

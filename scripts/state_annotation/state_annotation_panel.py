@@ -1,0 +1,31 @@
+"""Per-state mean / fraction for a canonical annotation gene panel (TME + malignant), for naming states."""
+import os, numpy as np, pandas as pd, scanpy as sc, scipy.sparse as sp
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+V3 = f'{ROOT}/data/processed/v3'; OUT = f'{ROOT}/results/v3_states/annotation'
+PANEL = '''CD3E CD4 CD8A CD8B FOXP3 IL2RA CTLA4 TNFRSF18 TNFRSF4 CCR7 SELL TCF7 LEF1 IL7R KLRB1 CD40LG ANXA1 GZMK GZMA GZMB GZMH PRF1 NKG7
+GNLY CX3CR1 FGFBP2 KLRD1 KLRF1 NCAM1 FCGR3A TYROBP XCL1 XCL2 KIT PDCD1 HAVCR2 LAG3 TOX TIGIT CXCL13 ENTPD1 ITGAE ZNF683 CD69 CXCR6 TRDC TRGC1
+TRAV1-2 SLC4A10 ISG15 IFI6 MX1 MKI67 STMN1 TOP2A CCL4 CCL5 IFNG RORC IL17A AREG CD160 GPR183 NR4A1 FOS JUN TXNIP
+CD14 FCGR3A S100A8 S100A9 FCN1 VCAN LYZ C1QA C1QB C1QC APOE APOC1 SPP1 TREM2 GPNMB FOLR2 LYVE1 MRC1 CD163 SELENOP MARCO
+CD1C FCER1A CLEC10A CLEC9A XCR1 IRF8 LAMP3 CCR7 BIRC3 IDO1 LILRA4 IL3RA GZMB IRF7 TCF4 CXCL9 CXCL10 GBP1 IL1B CXCL8 PLAUR EREG
+CCL3 CCL4 CPA3 TPSAB1 MS4A2 CSF3R FCGR3B CXCR2 CD1A CD207 S100B CD1E MKI67 TOP2A
+CD19 MS4A1 CD79A IGHD IGHM TCL1A FCER2 CD27 CR2 CD83 CD69 NR4A1 AICDA BCL6 RGS13 LMO2 MEF2B ITGAX FCRL4 FCRL5 TBX21 ZEB2
+JCHAIN MZB1 SDC1 XBP1 PRDM1 IGHA1 IGHG1 IGKC CCR6 BANK1 MKI67 HMGB2
+PDGFRA PDGFRB COL1A1 COL1A2 COL3A1 DCN LUM FAP POSTN CTHRC1 MMP11 COL11A1 ACTA2 TAGLN MYH11 DES RGS5 NOTCH3 MCAM KCNJ8 HIGD1B
+CFD C7 PI16 DPT CXCL12 IL6 CCL2 PDPN APOD MGP ELN FBLN1 SFRP2 IGF1 STEAP4 PRKG1 ISG15 IFI27 THY1 ADIRF CNN1 PLN
+PECAM1 VWF CDH5 PLVAP RGCC CA4 FLT1 KDR ESM1 PGF ANGPT2 APLN APLNR INSR CXCR4 COL4A1 COL4A2 SPARC ACKR1 SELE SELP VCAM1 ICAM1 CCL14
+GJA4 GJA5 HEY1 EFNB2 SEMA3G FBLN5 DLL4 PROX1 LYVE1 CCL21 TFF3 MMRN1 PDPN NDUFA4L2 EDNRB IGFBP3 HLA-DRA CD74 TM4SF1 SLC2A3 EGR1 ATF3
+RPLP1 RPLP2 RPL13 RPS27 EEF1A1 TMSB4X TMSB10 ACTB ACTG1 MALAT1 NEAT1 MT-CO1
+TG TPO TSHR PAX8 EPCAM KRT18 KRT19 KRT8 PTPRC CD2 CD3D CD79B HBB HBA1 HBA2 PPBP PF4 CLDN5 EMCN
+MACF1 SYNE2 AHNAK SRRM2 NKTR RNF213 DST UTRN PLXDC2 HECW2 PTPRG DOCK4 FOSB IER2 HSPA1A DNAJB1 PCNA'''.split()
+PANEL = list(dict.fromkeys(PANEL))
+A = sc.read_h5ad(f'{V3}/scrna_atlas_v2.h5ad', backed='r')
+lab = pd.read_csv(f'{V3}/state_labels_v2.tsv.gz', sep='\t', index_col=0).state_v2.reindex(A.obs_names).astype(str)
+genes = [g for g in PANEL if g in A.var_names]; print('missing', [g for g in PANEL if g not in A.var_names])
+gi = np.array([A.var_names.get_loc(g) for g in genes])
+X = A.X[:, gi] if not hasattr(A.X, 'shape') or True else None
+X = X.toarray() if sp.issparse(X) else np.asarray(X)
+df = pd.DataFrame(X, columns=genes); df['state'] = lab.values
+df = df[df.state.ne('nan') & df.state.ne('')]
+mean = df.groupby('state').mean(); frac = (df[genes] > 0).groupby(df.state).mean()
+mean.to_csv(f'{OUT}/panel_mean.tsv', sep='\t'); frac.to_csv(f'{OUT}/panel_frac.tsv', sep='\t')
+df.state.value_counts().to_csv(f'{OUT}/state_n.tsv', sep='\t'); print('done', mean.shape)
